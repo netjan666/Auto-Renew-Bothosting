@@ -417,7 +417,7 @@ def main():
 
         if not login_ok:
             send_telegram_message(format_notification("❌ 登录失败", error="Password 登录失败"))
-            return
+            return 1
 
         # 提取当前到期日期
         sb.sleep(3)
@@ -467,7 +467,7 @@ def main():
             except Exception as e:
                 print(f"❌ 点击外部按钮失败: {e}")
                 send_telegram_message(format_notification("❌ 续期失败", error="点击外部续期按钮出错"))
-                return
+                return 1
 
             # 处理弹窗中的 Turnstile
             turnstile_passed = True  # 未检测到 Turnstile 时视为无需验证
@@ -488,7 +488,7 @@ def main():
             if not turnstile_passed:
                 print("❌ Turnstile 验证最终未通过，脚本退出")
                 send_telegram_message(format_notification("❌ 续期失败", error="Turnstile 验证未通过"))
-                return
+                return 1
 
             # 点击续期按钮
             print("⏳ 等待续期按钮可用并点击...")
@@ -539,14 +539,15 @@ def main():
                         )
                     )
                 else:
-                    print("⚠️ 续期结果未知，到期日期未变化，请手动检查")
+                    print("❌ 续期结果未知，到期日期未变化，请手动检查")
                     send_telegram_message(
                         format_notification(
-                            "⚠️ 续期可能未成功",
+                            "❌ 续期可能未成功",
                             extra="请登录后台检查",
                             expiry_date=current_expiry or "（未获取到）"
                         )
                     )
+                    return 1
 
         else:
             if countdown_text:
@@ -560,16 +561,18 @@ def main():
                     )
                 )
             else:
-                print("ℹ️ 未找到续期按钮或倒计时，状态未知")
+                print("❌ 未找到续期按钮或倒计时，状态未知")
                 send_telegram_message(
                     format_notification(
-                        "ℹ️ 无需续期",
-                        extra="当前状态未知，请手动检查",
+                        "❌ 状态未知",
+                        extra="未找到续期按钮或倒计时，请手动检查",
                         expiry_date=current_expiry or "（未获取到）"
                     )
                 )
+                return 1
 
         print("🏁 脚本执行完毕")
+        return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
